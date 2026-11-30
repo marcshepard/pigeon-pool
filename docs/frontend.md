@@ -19,6 +19,11 @@ React + TypeScript + Vite + MUI application.
 - **Mobile sign-in**: iOS and Android browsers show platform-specific Home Screen installation
   instructions at the bottom of the sign-in page. The prompt is hidden when the app is already
   running in standalone mode.
+  `public/manifest.json` requests standalone launch with the pigeon logo; `index.html` also
+  supplies the Apple web-app metadata for older iOS/iPadOS versions. Both the manifest and
+  Apple touch icon reuse the existing 1024px `public/pigeon.png`; browsers resize it as needed.
+  After deploying changes to installation metadata or icons, remove any existing Home Screen
+  shortcut and add it again from Safari. Home Screen launch does not provide offline support.
 - **Home feedback**: The centered feedback link opens an email to Marc with the current pigeon's
   name and active pool name prefilled; the message body retains a `<feedback>` placeholder.
 - **Auth**: `useAuth` → JWT stored in localStorage → `Authorization: Bearer` header on every API call.

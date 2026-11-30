@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Pigeon Pool",
+  "short_name": "Pigeon Pool",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/pigeon.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}
