@@ -37,6 +37,8 @@ React + TypeScript + Vite + MUI application.
   `+` means that team's listed winning margin or greater, and `-` means that margin or less
   (including a tie or a loss).
 - **YTD leaderboard**: `useYtd` fetches `/results/leaderboard` (all locked weeks concatenated)
+- **Results/YTD tables**: Shared `DataGridLite` paints row stripes and sorted-header tints over
+  an opaque paper background so scrolling content cannot bleed through pinned columns in either theme.
 - **Schedule/games**: `useSchedule` and `useAppCache` fetch from `/schedule`
 - **League administration**: `/admin` opens Settings by default, followed by Roster and Picks.
   Settings includes “Send pick deadline reminder emails,” saved per active league through

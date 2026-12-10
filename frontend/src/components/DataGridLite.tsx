@@ -58,6 +58,11 @@ function defaultComparator(a: unknown, b: unknown) {
   return sa.localeCompare(sb);
 }
 
+// Paint translucent tints over a solid base so sticky cells hide scrolled content.
+function opaqueTint(theme: Theme, tint: string) {
+  return `linear-gradient(${tint}, ${tint}) ${theme.palette.background.paper}`;
+}
+
 export function DataGridLite<T>({
   rows,
   columns,
@@ -199,9 +204,9 @@ export function DataGridLite<T>({
           px: 0.5,
           py: 0.25,
           whiteSpace: "nowrap",
-          backgroundColor: (theme) =>
+          background: (theme) =>
             isSorted
-              ? alpha(theme.palette.primary.main, theme.palette.mode === "light" ? 0.12 : 0.30)
+              ? opaqueTint(theme, alpha(theme.palette.primary.main, theme.palette.mode === "light" ? 0.12 : 0.30))
               : theme.palette.background.paper,
           ...(c.width ? { width: c.width, minWidth: c.width } : {}),
           ...(c.pin === "left"  && { left: 0,  zIndex: 12, boxShadow: "inset -1px 0 0 rgba(0,0,0,0.12)" }),
@@ -260,7 +265,7 @@ export function DataGridLite<T>({
       // Use yellow shades for better visibility
       if (isHighlighted) return "#fff59d"; // primary: brighter yellow (Yellow 200)
       if (isExtraHighlighted) return "#fff9c4"; // alternate: softer yellow (Yellow 100)
-      if (isAlt) return theme.palette.action.hover;
+      if (isAlt) return opaqueTint(theme, theme.palette.action.hover);
       // Explicit solid background for non-striped, non-highlighted rows
       return theme.palette.background.paper;
     };
@@ -279,7 +284,7 @@ export function DataGridLite<T>({
       <TableRow
         key={key}
         className={rowClass}
-        sx={{ backgroundColor: rowBg, color: highlightTextColor }}
+        sx={{ background: rowBg, color: highlightTextColor }}
       >
         {orderedCols.map((c) => (
           <TableCell
@@ -287,7 +292,7 @@ export function DataGridLite<T>({
             align={c.align ?? "left"}
             className={rowClass}
             sx={{
-              backgroundColor: rowBg,
+              background: rowBg,
               color: highlightTextColor,
               position: c.pin ? "sticky" : "static",
               left: c.pin === "left" ? 0 : undefined,
