@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { Box, IconButton, Popover, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
@@ -8,7 +8,6 @@ export function PigeonName({ number, name, displayNames = [] }: {
   displayNames?: string[];
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const titleId = useId();
   const label = `${number} ${name}`;
   if (!displayNames.length) return label;
   const title = `${displayNames.length === 1 ? "Person" : "People"} managing ${name}`;
@@ -23,11 +22,10 @@ export function PigeonName({ number, name, displayNames = [] }: {
       </Box>
       <Popover open={!!anchor} anchorEl={anchor} onClose={() => setAnchor(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-        slotProps={{ paper: { role: "dialog", "aria-labelledby": titleId, sx: { p: 2, maxWidth: 340, "@media print": { display: "none" } } } }}>
-        <Box sx={{ display: "flex", alignItems: "start", gap: 2, mb: 1 }}>
-          <Typography id={titleId} fontWeight={600}>{title}</Typography>
-          <IconButton size="small" onClick={() => setAnchor(null)} aria-label="Close people"><CloseIcon fontSize="small" /></IconButton>
-        </Box>
+        slotProps={{ paper: { role: "dialog", "aria-label": title, sx: { p: 2, pr: 6, maxWidth: 340, "@media print": { display: "none" } } } }}>
+        <IconButton size="small" onClick={() => setAnchor(null)} aria-label="Close people" sx={{ position: "absolute", top: 8, right: 8 }}>
+          <CloseIcon fontSize="small" />
+        </IconButton>
         {displayNames.map((displayName, index) => <Typography key={index} sx={{ py: 0.5 }}>{displayName}</Typography>)}
       </Popover>
     </>

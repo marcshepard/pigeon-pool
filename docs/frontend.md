@@ -32,8 +32,8 @@ React + TypeScript + Vite + MUI application.
   “Encourage members to add a display name” (off by default in every pool). Both × and “Don’t
   ask again” save a permanent dismissal for that membership; cancelling the dialog does not.
   Picks/Results and YTD fetch `/players/display-names` independently of scoring data. Pigeon
-  names with shared names get a dotted underline and a keyboard/tap/click popover titled
-  “Person managing <pigeon>” or “People managing <pigeon>”. Only shared names are listed.
+  names with shared names get a dotted underline and a keyboard/tap/click popover showing
+  just the shared names and a close button. A screen-reader label identifies the pigeon.
   Names are omitted from CSV exports and printouts. Other table usages are unchanged.
 - **Auth**: `useAuth` → JWT stored in localStorage → `Authorization: Bearer` header on every API call.
   Signing in, signing out, or switching tenants invalidates all in-memory application caches;
