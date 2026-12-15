@@ -11,10 +11,12 @@ export default function AdminSettings() {
   const currentPigeonsCanRename = me?.activeTenant?.pigeons_can_rename ?? true;
   const currentPicksOpen = me?.activeTenant?.picks_open ?? true;
   const currentTuesdayReminders = me?.activeTenant?.tuesday_reminders_enabled ?? true;
+  const currentDisplayNamePrompt = me?.activeTenant?.display_name_prompt_enabled ?? false;
   const [name, setName] = useState(currentName);
   const [pigeonsCanRename, setPigeonsCanRename] = useState(currentPigeonsCanRename);
   const [picksOpen, setPicksOpen] = useState(currentPicksOpen);
   const [tuesdayReminders, setTuesdayReminders] = useState(currentTuesdayReminders);
+  const [displayNamePrompt, setDisplayNamePrompt] = useState(currentDisplayNamePrompt);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +26,7 @@ export default function AdminSettings() {
     setSaved(false);
     setError(null);
     try {
-      await adminUpdateLeague({ name: name.trim(), pigeons_can_rename: pigeonsCanRename, picks_open: picksOpen, tuesday_reminders_enabled: tuesdayReminders });
+      await adminUpdateLeague({ name: name.trim(), pigeons_can_rename: pigeonsCanRename, picks_open: picksOpen, tuesday_reminders_enabled: tuesdayReminders, display_name_prompt_enabled: displayNamePrompt });
       await refresh();
       setSaved(true);
     } catch (e) {
@@ -77,13 +79,23 @@ export default function AdminSettings() {
           }
           label="Send pick deadline reminder emails"
         />
+        <FormControlLabel
+          control={
+            <Switch
+              checked={displayNamePrompt}
+              onChange={(e) => { setDisplayNamePrompt(e.target.checked); setSaved(false); }}
+              disabled={saving}
+            />
+          }
+          label="Encourage members to add a display name"
+        />
         {saved && <Alert severity="success">Saved.</Alert>}
         {error && <Alert severity="error">{error}</Alert>}
         <Box>
           <Button
             variant="contained"
             onClick={handleSave}
-            disabled={saving || !name.trim() || (name.trim() === currentName && pigeonsCanRename === currentPigeonsCanRename && picksOpen === currentPicksOpen && tuesdayReminders === currentTuesdayReminders)}
+            disabled={saving || !name.trim() || (name.trim() === currentName && pigeonsCanRename === currentPigeonsCanRename && picksOpen === currentPicksOpen && tuesdayReminders === currentTuesdayReminders && displayNamePrompt === currentDisplayNamePrompt)}
           >
             {saving ? "Saving…" : "Save"}
           </Button>

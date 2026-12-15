@@ -134,6 +134,7 @@ _BASELINE_COLUMNS: dict[str, dict[str, ColumnSpec]] = {
         "pigeons_can_rename": _column("boolean", default="true"),
         "picks_open": _column("boolean", default="true"),
         "tuesday_reminders_enabled": _column("boolean", default="true"),
+        "display_name_prompt_enabled": _column("boolean", default="false"),
     },
     "tenant_weeks": {
         "tenant_id": _column("bigint"),
@@ -164,6 +165,8 @@ _BASELINE_COLUMNS: dict[str, dict[str, ColumnSpec]] = {
         "role": _column("text", default="'member'"),
         "primary_player_id": _column("bigint"),
         "last_used_at": _column("timestamp with time zone", nullable=True),
+        "display_name": _column("character varying(40)", nullable=True),
+        "display_name_prompt_dismissed": _column("boolean", default="false"),
     },
     "tenant_payouts": {
         "tenant_id": _column("bigint"),

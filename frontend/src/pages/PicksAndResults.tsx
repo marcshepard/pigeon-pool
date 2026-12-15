@@ -33,6 +33,8 @@ import { useResults } from "../hooks/useResults";
 import { useSchedule } from "../hooks/useSchedule";
 import { type ResultsRow } from "../utils/resultsShaping";
 import { PageFit, StackColumn } from "../components/Layout";
+import { PigeonName } from "../components/PigeonName";
+import { usePigeonDisplayNames } from "../hooks/usePigeonDisplayNames";
 
 export default function PicksheetPage() {
   // Auto-scroll toggle state, persisted in localStorage
@@ -48,6 +50,7 @@ export default function PicksheetPage() {
   }, [autoScroll]);
 
   const user = useAuth().me;
+  const displayNames = usePigeonDisplayNames();
   const { lockedWeeks, loading: scheduleLoading } = useSchedule();
   const [week, setWeek] = useState<number | null>(null);
   const [snack, setSnack] = useState({ open: false, message: "", severity: "info" as Severity });
@@ -117,7 +120,7 @@ export default function PicksheetPage() {
         header: "Pigeon",
         pin: "left",
         valueGetter: (r) => r.pigeon_number,
-        renderCell: (r) => `${r.pigeon_number} ${r.pigeon_name}`,
+        renderCell: (r) => <PigeonName number={r.pigeon_number} name={r.pigeon_name} displayNames={displayNames[r.pigeon_number]} />,
       },
     ];
 
@@ -204,7 +207,7 @@ export default function PicksheetPage() {
     }
 
     return cols;
-  }, [games, rows, selectedWeekHasStarted, showResultsCols]);
+  }, [games, rows, selectedWeekHasStarted, showResultsCols, displayNames]);
 
   if (!user) return null; // Can't happen due to route protection
 

@@ -69,6 +69,7 @@ class TenantInfo(BaseModel):
     pigeons_can_rename: bool
     picks_open: bool
     tuesday_reminders_enabled: bool
+    display_name_prompt_enabled: bool = False
 
 class MeOut(BaseModel):
     player_id: int
@@ -80,6 +81,8 @@ class MeOut(BaseModel):
     session: dict
     alt_pigeons: list[AltPigeon] = []
     available_tenants: list[TenantInfo] = []
+    display_name: str | None = None
+    display_name_prompt_dismissed: bool = False
 
 class LoginOut(BaseModel):
     ok: bool
@@ -177,7 +180,8 @@ def set_last_used_at(cur, user_id: int, tenant_id: int) -> None:
 
 def get_available_tenants(cur, user_id: int) -> list[TenantInfo]:
     cur.execute("""
-        SELECT t.tenant_id, t.name, tm.role, t.pigeons_can_rename, t.picks_open, t.tuesday_reminders_enabled
+        SELECT t.tenant_id, t.name, tm.role, t.pigeons_can_rename, t.picks_open,
+               t.tuesday_reminders_enabled, t.display_name_prompt_enabled
           FROM tenant_members tm
           JOIN tenants t ON t.tenant_id = tm.tenant_id
          WHERE tm.user_id = %s
@@ -187,6 +191,7 @@ def get_available_tenants(cur, user_id: int) -> list[TenantInfo]:
         TenantInfo(
             tenant_id=r[0], name=r[1], role=r[2],
             pigeons_can_rename=r[3], picks_open=r[4], tuesday_reminders_enabled=r[5],
+            display_name_prompt_enabled=r[6],
         )
         for r in cur.fetchall()
     ]
@@ -289,7 +294,8 @@ def current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)) -> MeOut
     with db() as conn, conn.cursor() as cur:
         cur.execute("""
             SELECT p.player_id, p.pigeon_number, p.pigeon_name, u.email,
-                   (tm.role = 'commissioner') AS is_admin, tm.tenant_id
+                   (tm.role = 'commissioner') AS is_admin, tm.tenant_id,
+                   tm.display_name, tm.display_name_prompt_dismissed
               FROM user_players up
               JOIN players p  ON p.player_id  = up.player_id
               JOIN users u    ON u.user_id    = up.user_id
@@ -312,6 +318,8 @@ def current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)) -> MeOut
             email=row[3],
             is_admin=row[4],
             tenant_id=row[5],
+            display_name=row[6],
+            display_name_prompt_dismissed=row[7],
             session={"expires_at": datetime.fromtimestamp(exp_ts, tz=UTC).isoformat()},
         )
 

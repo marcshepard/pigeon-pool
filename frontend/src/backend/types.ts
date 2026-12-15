@@ -79,6 +79,21 @@ export interface TenantInfo {
   pigeons_can_rename: boolean;
   picks_open: boolean;
   tuesday_reminders_enabled: boolean;
+  display_name_prompt_enabled: boolean;
+}
+
+export class PigeonDisplayNames {
+  pigeon_number: number;
+  display_names: string[];
+
+  constructor(data: unknown) {
+    if (!isRecord(data) || !isNumber(data.pigeon_number) ||
+        !Array.isArray(data.display_names) || !data.display_names.every(isString)) {
+      throw new DataValidationError("Invalid pigeon display names");
+    }
+    this.pigeon_number = data.pigeon_number;
+    this.display_names = data.display_names;
+  }
 }
 
 // ---- Me (result of /auth/me or /auth/login) ----
@@ -90,6 +105,8 @@ export class Me {
   is_admin: boolean;
   tenant_id: number;
   session: SessionInfo;
+  display_name: string | null;
+  display_name_prompt_dismissed: boolean;
 
   /** Additional pigeons this user can manage (excludes the active one). */
   alternates: AltPigeon[];
@@ -117,6 +134,14 @@ export class Me {
     this.is_admin = is_admin;
     this.tenant_id = tenant_id;
     this.session = new SessionInfo(session);
+    if (data.display_name != null && !isString(data.display_name)) {
+      throw new DataValidationError("display_name must be string|null");
+    }
+    if (data.display_name_prompt_dismissed !== undefined && !isBoolean(data.display_name_prompt_dismissed)) {
+      throw new DataValidationError("display_name_prompt_dismissed must be boolean");
+    }
+    this.display_name = data.display_name ?? null;
+    this.display_name_prompt_dismissed = data.display_name_prompt_dismissed ?? false;
 
     // alternates is optional (e.g., /auth/login may not include it)
     this.alternates = [];
@@ -153,6 +178,7 @@ export class Me {
           pigeons_can_rename: t.pigeons_can_rename as boolean,
           picks_open: t.picks_open as boolean,
           tuesday_reminders_enabled: t.tuesday_reminders_enabled as boolean,
+          display_name_prompt_enabled: t.display_name_prompt_enabled === true,
         });
       }
     }

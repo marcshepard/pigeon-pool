@@ -26,6 +26,15 @@ React + TypeScript + Vite + MUI application.
   shortcut and add it again from Safari. Home Screen launch does not provide offline support.
 - **Home feedback**: The centered feedback link opens an email to Marc with the current pigeon's
   name and active pool name prefilled; the message body retains a `<feedback>` placeholder.
+- **Display names**: Avatar menu → “Display name…” opens the per-pool name dialog; leaving it
+  blank keeps the person unnamed. “Applies only to <pool>” appears only for members of multiple
+  pools. A Home-only invitation appears for unnamed members when the commissioner enables
+  “Encourage members to add a display name” (off by default in every pool). Both × and “Don’t
+  ask again” save a permanent dismissal for that membership; cancelling the dialog does not.
+  Picks/Results and YTD fetch `/players/display-names` independently of scoring data. Pigeon
+  names with shared names get a dotted underline and a keyboard/tap/click popover titled
+  “Person managing <pigeon>” or “People managing <pigeon>”. Only shared names are listed.
+  Names are omitted from CSV exports and printouts. Other table usages are unchanged.
 - **Auth**: `useAuth` → JWT stored in localStorage → `Authorization: Bearer` header on every API call.
   Signing in, signing out, or switching tenants invalidates all in-memory application caches;
   tenant switching then reloads the page so cached results can never cross an auth context.

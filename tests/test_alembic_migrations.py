@@ -107,6 +107,19 @@ def test_empty_database_upgrades_to_baseline_and_accepts_relational_data(
         )
         existing_tenant = cur.fetchone()
         assert existing_tenant is not None
+        cur.execute("INSERT INTO users (email, password_hash) VALUES ('existing@example.com', 'unusable') RETURNING user_id")
+        existing_user = cur.fetchone()
+        assert existing_user is not None
+        cur.execute(
+            "INSERT INTO players (tenant_id, pigeon_number, pigeon_name) VALUES (%s, 1, 'Existing Pigeon') RETURNING player_id",
+            existing_tenant,
+        )
+        existing_player = cur.fetchone()
+        assert existing_player is not None
+        cur.execute(
+            "INSERT INTO tenant_members (tenant_id, user_id, role, primary_player_id) VALUES (%s, %s, 'commissioner', %s)",
+            (existing_tenant[0], existing_user[0], existing_player[0]),
+        )
 
     _upgrade(database_name)
     _upgrade(database_name)  # A current database is a no-op.
@@ -119,10 +132,16 @@ def test_empty_database_upgrades_to_baseline_and_accepts_relational_data(
 
         with conn.cursor() as cur:
             cur.execute(
-                "SELECT name, pigeons_can_rename, picks_open, tuesday_reminders_enabled "
+                "SELECT name, pigeons_can_rename, picks_open, tuesday_reminders_enabled, display_name_prompt_enabled "
                 "FROM tenants WHERE tenant_id = %s", existing_tenant,
             )
-            assert cur.fetchone() == ("Existing League", False, False, True)
+            assert cur.fetchone() == ("Existing League", False, False, True, False)
+            cur.execute(
+                "SELECT role, primary_player_id, display_name, display_name_prompt_dismissed "
+                "FROM tenant_members WHERE tenant_id = %s AND user_id = %s",
+                (existing_tenant[0], existing_user[0]),
+            )
+            assert cur.fetchone() == ("commissioner", existing_player[0], None, False)
             cur.execute("SELECT version_num FROM alembic_version")
             expected_head = ScriptDirectory.from_config(
                 Config(str(_CONFIG_PATH))
@@ -190,5 +209,5 @@ def test_empty_database_upgrades_to_baseline_and_accepts_relational_data(
                 "VALUES (%s, %s, true, 3)",
                 (player_id, game_id),
             )
-            cur.execute("SELECT COUNT(*) FROM v_admin_week_picks_with_names")
+            cur.execute("SELECT COUNT(*) FROM v_admin_week_picks_with_names WHERE tenant_id = %s", (tenant_id,))
             assert cur.fetchone() == (1,)

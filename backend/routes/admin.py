@@ -193,6 +193,7 @@ class LeagueUpdate(BaseModel):
     pigeons_can_rename: bool | None = None
     picks_open: bool | None = None
     tuesday_reminders_enabled: bool | None = None
+    display_name_prompt_enabled: bool | None = None
 
 
 @router.patch(
@@ -233,6 +234,11 @@ async def update_league(
         })
         info("admin: tuesday_reminders_enabled updated", tenant_id=me.tenant_id,
              value=update.tuesday_reminders_enabled)
+
+    if update.display_name_prompt_enabled is not None:
+        await db.execute(text("""
+            UPDATE tenants SET display_name_prompt_enabled = :enabled WHERE tenant_id = :tenant_id
+        """), {"enabled": update.display_name_prompt_enabled, "tenant_id": me.tenant_id})
 
     await db.commit()
     return Response(status_code=204)

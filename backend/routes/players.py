@@ -17,6 +17,31 @@ from .auth import require_user
 
 router = APIRouter(prefix="/players", tags=["players"])
 
+
+class PigeonDisplayNames(BaseModel):
+    pigeon_number: int
+    display_names: list[str]
+
+
+@router.get("/display-names", response_model=list[PigeonDisplayNames])
+async def get_display_names(
+    db: AsyncSession = Depends(get_db),
+    me=Depends(require_user),
+):
+    """Return only voluntarily shared owner/manager names in the caller's pool."""
+    rows = (await db.execute(text("""
+        SELECT p.pigeon_number, array_agg(tm.display_name ORDER BY lower(tm.display_name), tm.user_id)
+          FROM players p
+          JOIN user_players up ON up.player_id = p.player_id AND up.role IN ('owner', 'manager')
+          JOIN tenant_members tm ON tm.user_id = up.user_id AND tm.tenant_id = p.tenant_id
+         WHERE p.tenant_id = :tenant_id
+           AND tm.display_name IS NOT NULL AND btrim(tm.display_name) <> ''
+         GROUP BY p.pigeon_number
+         ORDER BY p.pigeon_number
+    """), {"tenant_id": me.tenant_id})).all()
+    return [PigeonDisplayNames(pigeon_number=row[0], display_names=row[1]) for row in rows]
+
+
 TENANT_RENAME_SETTING_SQL = text("""
     SELECT pigeons_can_rename FROM tenants WHERE tenant_id = :tenant_id
 """)

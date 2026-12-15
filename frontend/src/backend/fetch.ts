@@ -4,6 +4,7 @@
 
 import {
   AdminPigeon,
+  PigeonDisplayNames,
   AdminWeekLock,
   AdminWeekLockUpdate,
   Me,
@@ -449,11 +450,35 @@ export function adminDeletePigeon(playerId: number): Promise<void> {
 }
 
 /** Update league settings (commissioner only). */
-export function adminUpdateLeague(patch: { name?: string; pigeons_can_rename?: boolean; picks_open?: boolean; tuesday_reminders_enabled?: boolean }): Promise<void> {
+export function adminUpdateLeague(patch: { name?: string; pigeons_can_rename?: boolean; picks_open?: boolean; tuesday_reminders_enabled?: boolean; display_name_prompt_enabled?: boolean }): Promise<void> {
   return apiFetch("/admin/league", {
     method: "PATCH",
     body: JSON.stringify(patch),
     factory: () => undefined,
+  });
+}
+
+export function setDisplayName(display_name: string): Promise<void> {
+  return apiFetch("/me/display-name", {
+    method: "PUT",
+    body: JSON.stringify({ display_name }),
+    factory: () => undefined,
+  });
+}
+
+export function dismissDisplayNamePrompt(): Promise<void> {
+  return apiFetch("/me/display-name-prompt/dismiss", {
+    method: "POST",
+    factory: () => undefined,
+  });
+}
+
+export function getPigeonDisplayNames(): Promise<PigeonDisplayNames[]> {
+  return apiFetch("/players/display-names", {
+    factory: (data) => {
+      if (!Array.isArray(data)) throw new Error("Invalid display names response");
+      return data.map((row: unknown) => new PigeonDisplayNames(row));
+    },
   });
 }
 

@@ -12,6 +12,7 @@ import BarChartIcon from "@mui/icons-material/BarChart";
 
 import { NORMAL_PAGE_MAX_WIDTH, PageScroll } from "../components/Layout";
 import { useAuth } from "../auth/useAuth";
+import { DisplayNamePrompt } from "../components/DisplayNamePrompt";
 
 // Wider cap than NORMAL_PAGE_MAX_WIDTH so the banner can stretch across the
 // content pane (unlike the tiles below, which stay at reading width), while
@@ -63,6 +64,7 @@ export default function HomePage() {
                 <Typography variant="h6" fontWeight="bold" align="center">
                     Welcome to {tenantName}
                 </Typography>
+                <DisplayNamePrompt />
             </Box>
 
             <Box sx={{ width: "100%", maxWidth: BANNER_MAX_WIDTH, mx: "auto", mt: 3 }}>

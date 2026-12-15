@@ -82,6 +82,27 @@ the durable reference — for directory structure and frontend data flows see
 
 ## Auth & sessions
 
+### Optional display names
+
+Display names belong to `tenant_members`, so the same person can share a different name or
+remain unnamed in each pool. `PUT /me/display-name` edits only the authenticated person's active
+membership; commissioners cannot set another person's name. Values are trimmed, limited to 40
+printable characters, and stored as NULL when blank. No name is populated automatically.
+
+`GET /players/display-names` requires authentication and returns only non-empty names for owners
+and managers assigned to pigeons in the active tenant. It exposes pigeon numbers and shared
+names only, with no user IDs, emails, viewer assignments, or counts of unnamed managers.
+These names stay out of results/scoring payloads, CSV exports, printed tables, and emails.
+
+`tenants.display_name_prompt_enabled` defaults to **false** for both existing and new pools.
+Commissioners can opt in through League Settings. This controls only the Home invitation;
+editing and viewing voluntarily shared names remains available when prompting is off.
+`POST /me/display-name-prompt/dismiss` persists `display_name_prompt_dismissed` on the active
+membership across devices. Saving the name field (including deliberately leaving it blank)
+also dismisses the prompt; clearing a previously shared name never restarts it.
+
+### Sessions
+
 - JWT claims: `sub` = `player_id`, `tid` = `tenant_id`, `uid` = `user_id`. No `adm` claim —
   role is derived by joining `tenant_members` on `(tid, uid)` at request time, not baked into
   the token.

@@ -1,7 +1,7 @@
 """Self-service settings for the signed-in tenant member."""
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,6 +11,56 @@ from backend.utils.logger import info
 from .auth import require_user
 
 router = APIRouter(prefix="/me", tags=["me"])
+
+
+class DisplayNameUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    display_name: str | None
+
+    @field_validator("display_name")
+    @classmethod
+    def validate_display_name(cls, value: str | None) -> str | None:
+        name = (value or "").strip()
+        if not name:
+            return None
+        if len(name) > 40 or not name.isprintable():
+            raise ValueError("Display name must be 40 printable characters or fewer")
+        return name
+
+
+@router.put("/display-name", status_code=204)
+async def set_display_name(
+    update: DisplayNameUpdate,
+    db: AsyncSession = Depends(get_db),
+    me=Depends(require_user),
+):
+    """Set only the caller's name in the active pool; saving is a deliberate prompt opt-out."""
+    await db.execute(text("""
+        UPDATE tenant_members tm
+           SET display_name = :display_name, display_name_prompt_dismissed = true
+          FROM users u
+         WHERE tm.user_id = u.user_id AND lower(u.email) = lower(:email)
+           AND tm.tenant_id = :tenant_id
+    """), {"display_name": update.display_name, "email": me.email, "tenant_id": me.tenant_id})
+    await db.commit()
+    return Response(status_code=204)
+
+
+@router.post("/display-name-prompt/dismiss", status_code=204)
+async def dismiss_display_name_prompt(
+    db: AsyncSession = Depends(get_db),
+    me=Depends(require_user),
+):
+    """Permanently dismiss the caller's prompt in this pool across devices."""
+    await db.execute(text("""
+        UPDATE tenant_members tm SET display_name_prompt_dismissed = true
+          FROM users u
+         WHERE tm.user_id = u.user_id AND lower(u.email) = lower(:email)
+           AND tm.tenant_id = :tenant_id
+    """), {"email": me.email, "tenant_id": me.tenant_id})
+    await db.commit()
+    return Response(status_code=204)
 
 
 class PrimaryPigeonUpdate(BaseModel):

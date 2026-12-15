@@ -40,6 +40,7 @@ clicking through the login form.
 | `auth.spec.ts` | 5 | Login success/failure, redirect, tenant name in app bar, tenant switcher |
 | `picks.spec.ts` | 4 | Page loads, full submit via home-by-3 easter egg, lock rejection (API), alt-player (API) |
 | `results.spec.ts` | 5 | Page loads, locked week table, picks/leaderboard API, unlocked week privacy |
+| `display-names.spec.ts` | 2 | Default-off league prompt, Home-only banner, persistent dismissal, name editing/clearing, Results/YTD popovers, and mobile multi-pool scope |
 | `admin.spec.ts` | 7 | Commissioner access, league rename, payouts, roster player, 401 on bad token, lock page, recurring deadlines and exception notice |
 | `analytics.spec.ts` | 8 | Selectors, tabs, Your Picks table, Top 5 panel, pigeon selector, MNF/Top5 content, API |
 
@@ -74,6 +75,7 @@ The backend test suite lives in `tests/` and uses pytest against the dev databas
 | File | What it tests |
 |------|---------------|
 | `test_auth.py` | Login, `/auth/me`, tenant context switching, password reset |
+| `test_display_names.py` | Per-membership names and dismissals, whitespace/validation, role and tenant isolation, prompt toggle, and no hidden identity fallback |
 | `test_picks.py` | Pick submission, retrieval, lock enforcement, alt-player delegation |
 | `test_results.py` | Leaderboard ranking, scoring correctness, YTD aggregation |
 | `test_admin.py` | Aggregate roster management, primary/membership repair, league rename, payout config |

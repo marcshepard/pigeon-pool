@@ -24,6 +24,7 @@ import {
 import type { Me } from "../backend/types";
 import { renamePigeon, setPrimaryPigeon } from "../backend/fetch";
 import { useColorMode } from "../hooks/useColorMode";
+import { DisplayNameDialog } from "./DisplayNameDialog";
 
 export interface UserMenuAvatarProps {
   user: Me;
@@ -39,6 +40,7 @@ export default function UserMenuAvatar({ user, onSignOut, onSwitchTenant, onRena
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [renameOpen, setRenameOpen] = useState(false);
   const [primaryOpen, setPrimaryOpen] = useState(false);
+  const [displayNameOpen, setDisplayNameOpen] = useState(false);
   const open = Boolean(anchorEl);
   const { mode, toggleMode } = useColorMode();
 
@@ -60,7 +62,7 @@ export default function UserMenuAvatar({ user, onSignOut, onSwitchTenant, onRena
   return (
     <>
       <Tooltip title={user.pigeon_name}>
-        <IconButton onClick={handleMenuOpen} size="small" sx={{ ml: 2 }}>
+        <IconButton aria-label="Open user menu" onClick={handleMenuOpen} size="small" sx={{ ml: 2 }}>
           <Avatar>{user.pigeon_name[0]}</Avatar>
         </IconButton>
       </Tooltip>
@@ -90,6 +92,7 @@ export default function UserMenuAvatar({ user, onSignOut, onSwitchTenant, onRena
           </MenuItem>
         )}
 
+        <MenuItem onClick={() => setDisplayNameOpen(true)}>Display name…</MenuItem>
         {canRename && <MenuItem onClick={() => setRenameOpen(true)}>Rename pigeon…</MenuItem>}
         {myPigeons.length > 1 && (
           <MenuItem onClick={() => setPrimaryOpen(true)}>Set default pigeon…</MenuItem>
@@ -131,6 +134,7 @@ export default function UserMenuAvatar({ user, onSignOut, onSwitchTenant, onRena
         <MenuItem onClick={onSignOut}>Sign out</MenuItem>
       </Menu>
 
+      {displayNameOpen && <DisplayNameDialog onClose={() => setDisplayNameOpen(false)} />}
       <RenamePigeonDialog
         open={renameOpen}
         onClose={() => setRenameOpen(false)}

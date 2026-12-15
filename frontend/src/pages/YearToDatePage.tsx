@@ -16,10 +16,13 @@ import { PageFit, StackColumn } from "../components/Layout";
 import { useAuth } from "../auth/useAuth";
 import { useYtd } from "../hooks/useYtd";
 import type { YtdRow } from "../hooks/useYtd";
+import { PigeonName } from "../components/PigeonName";
+import { usePigeonDisplayNames } from "../hooks/usePigeonDisplayNames";
 
 
 export default function YtdPage() {
   const { state } = useAuth();
+  const displayNames = usePigeonDisplayNames();
   const { rows, weeks, paidCount, loading, error } = useYtd();
   const [snack, setSnack] = useState({ open: false, message: "", severity: "info" as Severity });
 
@@ -42,7 +45,7 @@ export default function YtdPage() {
         header: "Pigeon",
         pin: "left",
         valueGetter: (r) => r.pigeon_number,
-        renderCell: (r) => `${r.pigeon_number} ${r.pigeon_name}`,
+        renderCell: (r) => <PigeonName number={r.pigeon_number} name={r.pigeon_name} displayNames={displayNames[r.pigeon_number]} />,
       },
     ];
 
@@ -109,7 +112,7 @@ export default function YtdPage() {
     );
 
     return cols;
-  }, [weeks, rows, paidCount]);
+  }, [weeks, rows, paidCount, displayNames]);
 
   return (
     <PageFit

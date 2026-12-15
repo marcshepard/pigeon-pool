@@ -217,6 +217,10 @@ New-league onboarding flow:
 3. Commissioner goes to League Settings → Roster to add pigeons with their owner and optional managers
 4. New users visit the site and use "Forgot Password" to set their password before first login
 
+Members can optionally set a display name per pool from the avatar menu. Home-page prompts for
+this start disabled in every league; commissioners can opt in under League Settings →
+“Encourage members to add a display name.”
+
 ### Scheduler jobs (run immediately, bypass time gates)
 ```bash
 python -m backend.cli run-job score_sync
