@@ -397,6 +397,8 @@ export class WeekPicksRow {
   week_number: number;
   picked_home: boolean;
   predicted_margin: number;
+  // Optional while older backends (including admin pick endpoints) omit it.
+  has_pick?: boolean;
   home_abbr: string;
   away_abbr: string;
   kickoff_at: string; // ISO-8601 (UTC)
@@ -412,6 +414,7 @@ export class WeekPicksRow {
     if (!isNumber(data.week_number)) throw new DataValidationError("week_number must be number");
     if (!isBoolean(data.picked_home)) throw new DataValidationError("picked_home must be boolean");
     if (!isNumber(data.predicted_margin)) throw new DataValidationError("predicted_margin must be number");
+    if (data.has_pick !== undefined && !isBoolean(data.has_pick)) throw new DataValidationError("has_pick must be boolean");
     if (!isString(data.home_abbr)) throw new DataValidationError("home_abbr must be string");
     if (!isString(data.away_abbr)) throw new DataValidationError("away_abbr must be string");
     if (!isString(data.kickoff_at)) throw new DataValidationError("kickoff_at must be string");
@@ -433,6 +436,7 @@ export class WeekPicksRow {
     this.week_number = data.week_number;
     this.picked_home = data.picked_home;
     this.predicted_margin = data.predicted_margin;
+    this.has_pick = data.has_pick;
     this.home_abbr = data.home_abbr;
     this.away_abbr = data.away_abbr;
     this.kickoff_at = data.kickoff_at;

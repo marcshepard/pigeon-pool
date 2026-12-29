@@ -42,6 +42,19 @@ def test_week_picks_locked_week_returns_data(client, comm_headers, scored_games)
 
 # ── leaderboard scoring correctness ──────────────────────────────────────────
 
+@pytest.mark.parametrize("picked_home", [True, False])
+def test_week_picks_distinguishes_tie_from_missing(
+    client, comm_headers, scored_games, test_data, insert_pick, picked_home,
+):
+    gid, week, *_ = scored_games["rows"][0]
+    insert_pick(test_data["comm_pid"], gid, picked_home=picked_home, predicted_margin=0)
+    response = client.get(f"/results/weeks/{week}/picks", headers=comm_headers)
+    assert response.status_code == 200
+    rows = {r["pigeon_number"]: r for r in response.json() if r["game_id"] == gid}
+    assert rows[1]["predicted_margin"] == rows[2]["predicted_margin"] == 0
+    assert rows[1]["has_pick"] is True
+    assert rows[2]["has_pick"] is False
+
 @pytest.fixture
 def two_player_picks(test_data, scored_games, insert_pick):
     """

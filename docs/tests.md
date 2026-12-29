@@ -12,6 +12,16 @@ own isolated test tenants. The tenant-switcher E2E check uses a read-only token 
 with multiple memberships. For full run commands and single-file runs, see
 [docs/contributing.md](contributing.md); this doc covers test design.
 
+The page-specific Results projection also has pure data regression tests. Run
+`cd frontend && npx playwright test --config playwright.unit.config.ts`; these require no
+browser, running server, or database. They cover explicit ties versus absent picks, live and
+scheduled games, partial weeks, API totals/ranks/caps, older API payloads, and isolation from
+the legacy Analytics rows.
+For a read-only historical comparison, set `PP_RESULTS_SNAPSHOT` to a frozen JSON file containing
+`picks` (the locked-week API rows including `has_pick`) and `leaderboard` (weekly leaderboard rows).
+The optional Pigeon Pool regression checks all non-tie weeks for exact equality, the known HWH
+Week 16 correction, and shared Analytics rows for every week. Do not commit production snapshots.
+
 ---
 
 # Frontend E2E Test Design

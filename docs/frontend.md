@@ -41,6 +41,13 @@ React + TypeScript + Vite + MUI application.
   Login failures remain generic and point first-time users to password reset. The reset form
   mirrors the backend's 8–128 character password policy.
 - **Picks/Results**: `useResults(week)` fetches `/results/weeks/{week}/picks` and `/results/weeks/{week}/leaderboard`, then shapes via `resultsShaping.ts`. For tenant 1, the submission dialog keeps local picks distinct from CrowdSignal confirmation; a failure explains the retry/direct-submission fallback and displays the server HTTP status in its title.
+  This page additionally projects the raw cached responses through `picksAndResultsShaping.ts`:
+  explicit zero-margin picks (`has_pick=true`) display as `TIE`, with the database's seven-point
+  penalty applied to their per-game score. Missing picks stay blank, and a completely unsubmitted
+  week keeps its blank total. Submitted weeks use the API leaderboard's score and rank, including
+  live scores, missing-pick penalties, and the 800-point display cap. This projection never changes
+  shared cached rows or Analytics/YTD calculations. Older responses without `has_pick` retain
+  zero-as-blank labels; deploy the additive backend API change before the frontend.
 - **Analytics**: Both "Your Picks" and "Top 5" tabs consume the same `useResults` data, displayed differently. Sunday/Monday game classification for the MNF scenarios always uses the NFL's Pacific-time calendar, regardless of the viewer's timezone.
   The MNF table and both axes of the two-game grid collapse identical outcomes at the ends;
   `+` means that team's listed winning margin or greater, and `-` means that margin or less

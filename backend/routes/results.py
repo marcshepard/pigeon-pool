@@ -57,6 +57,11 @@ class WeekPicksRow(BaseModel):
     away_score: int | None = None
 
 
+class WeekPicksWithPresence(WeekPicksRow):
+    """Results-only presence flag; keep the admin pick response unchanged."""
+    has_pick: bool
+
+
 class LeaderboardRow(BaseModel):
     """Leaderboard row for a particular week (lower score is better)."""
     pigeon_number: int
@@ -107,8 +112,12 @@ WEEK_PICKS_SQL = text("""
       kickoff_at,
       status,
       home_score,
-      away_score
-    FROM v_week_picks_with_names
+      away_score,
+      EXISTS (
+        SELECT 1 FROM picks p
+        WHERE p.player_id = v.player_id AND p.game_id = v.game_id
+      ) AS has_pick
+    FROM v_week_picks_with_names v
     WHERE week_number = :week
       AND tenant_id = :tenant_id
     ORDER BY pigeon_number, kickoff_at, game_id
@@ -182,7 +191,7 @@ async def get_pool_info(
 
 @router.get(
     "/weeks/{week}/picks",
-    response_model=list[WeekPicksRow],
+    response_model=list[WeekPicksWithPresence],
     summary="All picks + game metadata for a locked week",
 )
 async def get_week_picks(
@@ -197,10 +206,10 @@ async def get_week_picks(
     rows = (await db.execute(WEEK_PICKS_SQL, {"week": week, "tenant_id": me.tenant_id})).fetchall()
     info("results: week picks rows", week=week, count=len(rows))
 
-    out: list[WeekPicksRow] = []
+    out: list[WeekPicksWithPresence] = []
     for r in rows:
         out.append(
-            WeekPicksRow(
+            WeekPicksWithPresence(
                 pigeon_number=r[0],
                 pigeon_name=r[1],
                 game_id=r[2],
@@ -213,6 +222,7 @@ async def get_week_picks(
                 status=r[9],
                 home_score=r[10],
                 away_score=r[11],
+                has_pick=r[12],
             )
         )
     return out

@@ -35,6 +35,8 @@ import { type ResultsRow } from "../utils/resultsShaping";
 import { PageFit, StackColumn } from "../components/Layout";
 import { PigeonName } from "../components/PigeonName";
 import { usePigeonDisplayNames } from "../hooks/usePigeonDisplayNames";
+import { useAppCache } from "../hooks/useAppCache";
+import { shapePicksAndResults } from "../utils/picksAndResultsShaping";
 
 export default function PicksheetPage() {
   // Auto-scroll toggle state, persisted in localStorage
@@ -65,7 +67,12 @@ export default function PicksheetPage() {
   // True once we know for certain no week has locked yet this season
   const noDataYet = !scheduleLoading && lockedWeeks.length === 0;
 
-  const { rows, games, currentWeek, consensusRow, loading, error } = useResults(week);
+  const { rows: legacyRows, games, currentWeek, consensusRow, loading, error } = useResults(week);
+  const resultsData = useAppCache(s => week === null ? undefined : s.resultsByWeek[week]?.data);
+  const rows = useMemo(
+    () => resultsData ? shapePicksAndResults(resultsData.picks, resultsData.lb).rows : legacyRows,
+    [resultsData, legacyRows],
+  );
 
   // Popover for auto-update info
   const [autoUpdateAnchor, setAutoUpdateAnchor] = useState<null | HTMLElement>(null);
